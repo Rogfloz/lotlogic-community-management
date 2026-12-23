@@ -1,0 +1,1282 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Park Command Center API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: parks
+    description: Park management
+  - name: sites
+    description: Site management
+  - name: residents
+    description: Resident management
+  - name: vehicles
+    description: Vehicle management
+  - name: messages
+    description: Messaging
+  - name: bulletins
+    description: Bulletin board
+  - name: workOrders
+    description: Maintenance work orders
+  - name: violations
+    description: Rule violations
+  - name: utilityPins
+    description: Utility map pins
+  - name: announcements
+    description: Mass announcements
+  - name: payments
+    description: Payment records
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /parks:
+    get:
+      operationId: listParks
+      tags: [parks]
+      summary: List all parks
+      responses:
+        "200":
+          description: List of parks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Park"
+
+  /sites:
+    get:
+      operationId: listSites
+      tags: [sites]
+      summary: List sites
+      parameters:
+        - name: parkId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of sites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Site"
+
+  /sites/{id}:
+    get:
+      operationId: getSite
+      tags: [sites]
+      summary: Get a site by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Site detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Site"
+
+  /residents:
+    get:
+      operationId: listResidents
+      tags: [residents]
+      summary: List residents
+      parameters:
+        - name: parkId
+          in: query
+          schema:
+            type: integer
+        - name: siteId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of residents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resident"
+    post:
+      operationId: createResident
+      tags: [residents]
+      summary: Create a resident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateResidentInput"
+      responses:
+        "201":
+          description: Created resident
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resident"
+
+  /residents/{id}:
+    get:
+      operationId: getResident
+      tags: [residents]
+      summary: Get resident by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Resident detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resident"
+    patch:
+      operationId: updateResident
+      tags: [residents]
+      summary: Update a resident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateResidentInput"
+      responses:
+        "200":
+          description: Updated resident
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resident"
+
+  /vehicles:
+    get:
+      operationId: listVehicles
+      tags: [vehicles]
+      summary: List vehicles
+      parameters:
+        - name: residentId
+          in: query
+          schema:
+            type: integer
+        - name: siteId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of vehicles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Vehicle"
+    post:
+      operationId: createVehicle
+      tags: [vehicles]
+      summary: Register a vehicle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVehicleInput"
+      responses:
+        "201":
+          description: Created vehicle
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vehicle"
+
+  /messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: List messages
+      parameters:
+        - name: siteId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message to a site
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageInput"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /announcements:
+    get:
+      operationId: listAnnouncements
+      tags: [announcements]
+      summary: List mass announcements
+      responses:
+        "200":
+          description: List of announcements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Announcement"
+    post:
+      operationId: createAnnouncement
+      tags: [announcements]
+      summary: Send a mass announcement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAnnouncementInput"
+      responses:
+        "201":
+          description: Announcement sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+
+  /bulletins:
+    get:
+      operationId: listBulletins
+      tags: [bulletins]
+      summary: List bulletin board posts
+      responses:
+        "200":
+          description: List of bulletins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bulletin"
+    post:
+      operationId: createBulletin
+      tags: [bulletins]
+      summary: Create a bulletin post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBulletinInput"
+      responses:
+        "201":
+          description: Bulletin created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bulletin"
+
+  /bulletins/{id}:
+    patch:
+      operationId: updateBulletin
+      tags: [bulletins]
+      summary: Approve or update a bulletin
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBulletinInput"
+      responses:
+        "200":
+          description: Updated bulletin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bulletin"
+    delete:
+      operationId: deleteBulletin
+      tags: [bulletins]
+      summary: Delete a bulletin post
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /work-orders:
+    get:
+      operationId: listWorkOrders
+      tags: [workOrders]
+      summary: List work orders
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, in_progress, complete, cancelled]
+        - name: siteId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of work orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkOrder"
+    post:
+      operationId: createWorkOrder
+      tags: [workOrders]
+      summary: Submit a work order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkOrderInput"
+      responses:
+        "201":
+          description: Work order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrder"
+
+  /work-orders/{id}:
+    get:
+      operationId: getWorkOrder
+      tags: [workOrders]
+      summary: Get a work order by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Work order detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrder"
+    patch:
+      operationId: updateWorkOrder
+      tags: [workOrders]
+      summary: Update a work order status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateWorkOrderInput"
+      responses:
+        "200":
+          description: Updated work order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrder"
+
+  /violations:
+    get:
+      operationId: listViolations
+      tags: [violations]
+      summary: List violations
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, resolved, contested]
+        - name: siteId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of violations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Violation"
+    post:
+      operationId: createViolation
+      tags: [violations]
+      summary: Log a violation / send Notice to Comply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateViolationInput"
+      responses:
+        "201":
+          description: Violation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Violation"
+
+  /violations/{id}:
+    patch:
+      operationId: updateViolation
+      tags: [violations]
+      summary: Update violation status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateViolationInput"
+      responses:
+        "200":
+          description: Updated violation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Violation"
+
+  /utility-pins:
+    get:
+      operationId: listUtilityPins
+      tags: [utilityPins]
+      summary: List utility map pins
+      parameters:
+        - name: parkId
+          in: query
+          schema:
+            type: integer
+        - name: type
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of utility pins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UtilityPin"
+    post:
+      operationId: createUtilityPin
+      tags: [utilityPins]
+      summary: Add a utility pin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUtilityPinInput"
+      responses:
+        "201":
+          description: Pin created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UtilityPin"
+
+  /utility-pins/{id}:
+    patch:
+      operationId: updateUtilityPin
+      tags: [utilityPins]
+      summary: Update a utility pin
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUtilityPinInput"
+      responses:
+        "200":
+          description: Updated pin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UtilityPin"
+    delete:
+      operationId: deleteUtilityPin
+      tags: [utilityPins]
+      summary: Delete a utility pin
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /payments:
+    get:
+      operationId: listPayments
+      tags: [payments]
+      summary: List payment records
+      parameters:
+        - name: siteId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, paid, overdue]
+      responses:
+        "200":
+          description: List of payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+    post:
+      operationId: createPayment
+      tags: [payments]
+      summary: Record a payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentInput"
+      responses:
+        "201":
+          description: Payment recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /payments/{id}:
+    patch:
+      operationId: updatePayment
+      tags: [payments]
+      summary: Update a payment status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePaymentInput"
+      responses:
+        "200":
+          description: Updated payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [parks]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    Park:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        address:
+          type: string
+        totalSites:
+          type: integer
+        occupiedSites:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, totalSites, occupiedSites, createdAt]
+
+    Site:
+      type: object
+      properties:
+        id:
+          type: integer
+        parkId:
+          type: integer
+        siteNumber:
+          type: string
+        status:
+          type: string
+          enum: [occupied, vacant, maintenance]
+        monthlyRent:
+          type: number
+        residentId:
+          type: integer
+          nullable: true
+        residentName:
+          type: string
+          nullable: true
+        lastInspectionDate:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required: [id, parkId, siteNumber, status, monthlyRent]
+
+    Resident:
+      type: object
+      properties:
+        id:
+          type: integer
+        siteId:
+          type: integer
+        parkId:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+          nullable: true
+        moveInDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [active, inactive, pending_orientation]
+        orientationComplete:
+          type: boolean
+        rulesSignedAt:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, siteId, parkId, firstName, lastName, phone, moveInDate, status, orientationComplete, createdAt]
+
+    CreateResidentInput:
+      type: object
+      properties:
+        siteId:
+          type: integer
+        parkId:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+          nullable: true
+        moveInDate:
+          type: string
+          format: date-time
+        notes:
+          type: string
+          nullable: true
+      required: [siteId, parkId, firstName, lastName, phone, moveInDate]
+
+    UpdateResidentInput:
+      type: object
+      properties:
+        phone:
+          type: string
+        email:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [active, inactive, pending_orientation]
+        orientationComplete:
+          type: boolean
+        rulesSignedAt:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+
+    Vehicle:
+      type: object
+      properties:
+        id:
+          type: integer
+        residentId:
+          type: integer
+        siteId:
+          type: integer
+        make:
+          type: string
+        model:
+          type: string
+        year:
+          type: integer
+        color:
+          type: string
+        licensePlate:
+          type: string
+        state:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, residentId, siteId, make, model, year, color, licensePlate, state, createdAt]
+
+    CreateVehicleInput:
+      type: object
+      properties:
+        residentId:
+          type: integer
+        siteId:
+          type: integer
+        make:
+          type: string
+        model:
+          type: string
+        year:
+          type: integer
+        color:
+          type: string
+        licensePlate:
+          type: string
+        state:
+          type: string
+      required: [residentId, siteId, make, model, year, color, licensePlate, state]
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        siteId:
+          type: integer
+        siteNumber:
+          type: string
+        subject:
+          type: string
+        body:
+          type: string
+        direction:
+          type: string
+          enum: [staff_to_resident, resident_to_staff]
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, siteId, siteNumber, subject, body, direction, isRead, createdAt]
+
+    SendMessageInput:
+      type: object
+      properties:
+        siteId:
+          type: integer
+        subject:
+          type: string
+        body:
+          type: string
+        direction:
+          type: string
+          enum: [staff_to_resident, resident_to_staff]
+      required: [siteId, subject, body, direction]
+
+    Announcement:
+      type: object
+      properties:
+        id:
+          type: integer
+        parkId:
+          type: integer
+          nullable: true
+        title:
+          type: string
+        body:
+          type: string
+        priority:
+          type: string
+          enum: [normal, urgent, emergency]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, body, priority, createdAt]
+
+    CreateAnnouncementInput:
+      type: object
+      properties:
+        parkId:
+          type: integer
+          nullable: true
+        title:
+          type: string
+        body:
+          type: string
+        priority:
+          type: string
+          enum: [normal, urgent, emergency]
+      required: [title, body, priority]
+
+    Bulletin:
+      type: object
+      properties:
+        id:
+          type: integer
+        siteId:
+          type: integer
+          nullable: true
+        siteNumber:
+          type: string
+          nullable: true
+        title:
+          type: string
+        body:
+          type: string
+        category:
+          type: string
+          enum: [community, lost_found, for_sale, general]
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, body, category, status, createdAt]
+
+    CreateBulletinInput:
+      type: object
+      properties:
+        siteId:
+          type: integer
+          nullable: true
+        title:
+          type: string
+        body:
+          type: string
+        category:
+          type: string
+          enum: [community, lost_found, for_sale, general]
+      required: [title, body, category]
+
+    UpdateBulletinInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+
+    WorkOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+        siteId:
+          type: integer
+        siteNumber:
+          type: string
+        parkId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: [plumbing, electrical, structural, landscaping, pest_control, general]
+        status:
+          type: string
+          enum: [open, in_progress, complete, cancelled]
+        priority:
+          type: string
+          enum: [low, medium, high, emergency]
+        photoUrl:
+          type: string
+          nullable: true
+        assignedTo:
+          type: string
+          nullable: true
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, siteId, siteNumber, parkId, title, description, category, status, priority, createdAt]
+
+    CreateWorkOrderInput:
+      type: object
+      properties:
+        siteId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: [plumbing, electrical, structural, landscaping, pest_control, general]
+        priority:
+          type: string
+          enum: [low, medium, high, emergency]
+        photoUrl:
+          type: string
+          nullable: true
+        assignedTo:
+          type: string
+          nullable: true
+      required: [siteId, title, description, category, priority]
+
+    UpdateWorkOrderInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, in_progress, complete, cancelled]
+        assignedTo:
+          type: string
+          nullable: true
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+
+    Violation:
+      type: object
+      properties:
+        id:
+          type: integer
+        siteId:
+          type: integer
+        siteNumber:
+          type: string
+        parkId:
+          type: integer
+        type:
+          type: string
+          enum: [clutter, overgrown_grass, unauthorized_vehicle, noise, pet, structural, other]
+        description:
+          type: string
+        photoUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [open, resolved, contested]
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, siteId, siteNumber, parkId, type, description, status, createdAt]
+
+    CreateViolationInput:
+      type: object
+      properties:
+        siteId:
+          type: integer
+        type:
+          type: string
+          enum: [clutter, overgrown_grass, unauthorized_vehicle, noise, pet, structural, other]
+        description:
+          type: string
+        photoUrl:
+          type: string
+          nullable: true
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+      required: [siteId, type, description]
+
+    UpdateViolationInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, resolved, contested]
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    UtilityPin:
+      type: object
+      properties:
+        id:
+          type: integer
+        parkId:
+          type: integer
+        type:
+          type: string
+          enum: [water_shutoff, electric_pedestal, gas_riser, clean_out, fire_hydrant, main_shutoff, sewer_line, trail, other]
+        label:
+          type: string
+        description:
+          type: string
+          nullable: true
+        latitude:
+          type: number
+        longitude:
+          type: number
+        photoUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, parkId, type, label, latitude, longitude, createdAt, updatedAt]
+
+    CreateUtilityPinInput:
+      type: object
+      properties:
+        parkId:
+          type: integer
+        type:
+          type: string
+          enum: [water_shutoff, electric_pedestal, gas_riser, clean_out, fire_hydrant, main_shutoff, sewer_line, trail, other]
+        label:
+          type: string
+        description:
+          type: string
+          nullable: true
+        latitude:
+          type: number
+        longitude:
+          type: number
+        photoUrl:
+          type: string
+          nullable: true
+      required: [parkId, type, label, latitude, longitude]
+
+    UpdateUtilityPinInput:
+      type: object
+      properties:
+        label:
+          type: string
+        description:
+          type: string
+          nullable: true
+        latitude:
+          type: number
+        longitude:
+          type: number
+        photoUrl:
+          type: string
+          nullable: true
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+        siteId:
+          type: integer
+        siteNumber:
+          type: string
+        residentId:
+          type: integer
+        type:
+          type: string
+          enum: [rent, utilities, late_fee, other]
+        amount:
+          type: number
+        status:
+          type: string
+          enum: [pending, paid, overdue]
+        dueDate:
+          type: string
+          format: date-time
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, siteId, siteNumber, residentId, type, amount, status, dueDate, createdAt]
+
+    CreatePaymentInput:
+      type: object
+      properties:
+        siteId:
+          type: integer
+        residentId:
+          type: integer
+        type:
+          type: string
+          enum: [rent, utilities, late_fee, other]
+        amount:
+          type: number
+        dueDate:
+          type: string
+          format: date-time
+        notes:
+          type: string
+          nullable: true
+      required: [siteId, residentId, type, amount, dueDate]
+
+    UpdatePaymentInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, paid, overdue]
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+
+    DashboardStats:
+      type: object
+      properties:
+        totalSites:
+          type: integer
+        occupiedSites:
+          type: integer
+        vacantSites:
+          type: integer
+        openWorkOrders:
+          type: integer
+        openViolations:
+          type: integer
+        overduePayments:
+          type: integer
+        pendingBulletins:
+          type: integer
+        parks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Park"
+      required: [totalSites, occupiedSites, vacantSites, openWorkOrders, openViolations, overduePayments, pendingBulletins, parks]

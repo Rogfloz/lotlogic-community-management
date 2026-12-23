@@ -1,0 +1,17 @@
+packages:
+  "recharts": "Dashboard charts and data visualization"
+  "react-leaflet": "Interactive utility mapping"
+  "leaflet": "Core map library"
+  "@types/leaflet": "TypeScript definitions for leaflet"
+  "date-fns": "Date formatting and manipulation"
+  "clsx": "Class name merging"
+  "tailwind-merge": "Tailwind utility conflict resolution"
+
+images:
+  - path: "artifacts/park-command/public/images/logo.png"
+    description: "Minimal geometric modern logo mark for a park management command center in navy blue, clean lines, transparent background"
+    aspect_ratio: "1:1"
+
+notes:
+  - Using generated Orval React Query hooks from @workspace/api-client-react
+  - Leaflet CSS is imported via CDN in index.css
